@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>San José 3ro - Estadísticas completas</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #f1f5f9;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Hero con imagen de fondo */
+        .hero {
+            background: linear-gradient(90deg, #1e293b, #0f172a);
+            border-radius: 30px;
+            padding: 30px;
+            margin-bottom: 20px;
+            text-align: center;
+            border: 1px solid #3b82f6;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.2;
+            z-index: 0;
+        }
+        
+        .hero h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .hero p {
+            position: relative;
+            z-index: 1;
+            color: #94a3b8;
+        }
+
+        /* Tarjeta de puntos totales */
+        .puntos-totales-card {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            border: 2px solid #fbbf24;
+            border-radius: 20px;
+            padding: 15px 25px;
+            margin-bottom: 25px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        .puntos-totales-card h2 {
+            color: #fbbf24;
+            font-size: 1.6rem;
+            margin-bottom: 5px;
+        }
+        .puntos-totales-card p {
+            color: #cbd5e1;
+            font-size: 1.1rem;
+        }
+
+        .card {
+            background: rgba(30, 41, 59, 0.9);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 1px solid #3b82f6;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 30px -15px rgba(59,130,246,0.3);
+        }
+
+        .card h2 {
+            color: #3b82f6;
+            border-left: 5px solid #8b5cf6;
+            padding-left: 15px;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-weight: 600;
+            color: #94a3b8;
+            font-size: 0.85rem;
+        }
+
+        input, select {
+            padding: 12px;
+            border-radius: 16px;
+            border: 1px solid #334155;
+            background: #0f172a;
+            color: #f1f5f9;
+            font-size: 1rem;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.2);
+        }
+
+        button {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            font-size: 1rem;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+            margin: 5px;
+        }
+
+        button:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(59,130,246,0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+
+        .btn-excel {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 20px;
+            margin-top: 15px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid #334155;
+        }
+
+        th {
+            background: #1e293b;
+            color: #3b82f6;
+            font-weight: 600;
+        }
+
+        td {
+            background: #0f172a;
+        }
+
+        tr:hover td {
+            background: #1e293b;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: #0f172a;
+            padding: 20px;
+            border-radius: 20px;
+            text-align: center;
+            border: 1px solid #334155;
+        }
+
+        .stat-card h3 {
+            color: #94a3b8;
+            font-size: 0.85rem;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .numero {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #3b82f6;
+        }
+
+        .puntos-card .numero {
+            color: #fbbf24;
+        }
+
+        .goles-favor .numero {
+            color: #10b981;
+        }
+
+        .tabla-rendimiento {
+            width: 100%;
+            font-size: 0.9rem;
+        }
+
+        .destacar {
+            font-weight: bold;
+            color: #fbbf24;
+        }
+
+        canvas {
+            max-height: 400px;
+        }
+
+        .alerta {
+            padding: 15px;
+            border-radius: 16px;
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .alerta-peligro {
+            background: #7f1d1d;
+            color: #fecaca;
+            border-left: 5px solid #ef4444;
+        }
+
+        .alerta-exito {
+            background: #14532d;
+            color: #bbf7d0;
+            border-left: 5px solid #22c55e;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #64748b;
+        }
+
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="hero">
+        <!-- Imagen de Courtois desde el artículo (funcional) -->
+        <img class="hero-bg" src="https://defensacentral.com/uploads/s1/49/05/50/4/courtois-real-madrid-bayern-de-munich-valdebebas.jpeg" alt="Courtois" onerror="this.style.display='none'">
+        <h1>🧤 SAN JOSÉ 3RO - PORTERO 🧤</h1>
+        <p>Goles a favor + goles en contra + puntos por equipo | Objetivo: menos de 60 goles en contra</p>
+    </div>
+
+    <!-- TARJETA DE PUNTOS TOTALES (justo debajo del título) -->
+    <div id="puntosTotalesCard" class="puntos-totales-card">
+        <h2 id="textoPuntosJornadas">🏆 Cargando...</h2>
+        <p>⚽ Suma de puntos conseguidos en todos los partidos</p>
+    </div>
+
+    <div id="alertaObjetivo" class="alerta alerta-exito"></div>
+
+    <!-- Formulario -->
+    <div class="card">
+        <h2>📝 REGISTRAR PARTIDO</h2>
+        <div class="form-grid">
+            <div class="form-group"><label>📅 FECHA</label><input type="date" id="fechaPartido"></div>
+            <div class="form-group"><label>🆚 EQUIPO RIVAL</label><select id="equipoSelect"></select></div>
+            <div class="form-group"><label>🏆 RESULTADO</label><select id="resultadoPartido"><option value="ganado">✅ GANAMOS (3)</option><option value="empatado">🤝 EMPATE (1)</option><option value="perdido">❌ PERDIMOS (0)</option></select></div>
+            <div class="form-group"><label>⚽ GOLES NOSOTROS (a favor)</label><input type="number" id="golesFavor" min="0" value="0"></div>
+            <div class="form-group"><label>🥅 GOLES ELLOS (recibidos)</label><input type="number" id="golesRecibidos" min="0" value="0"></div>
+            <div class="form-group"><label>⏱️ GOLES 1T (ellos)</label><input type="number" id="golesPrimerTiempo" min="0" value="0"></div>
+            <div class="form-group"><label>⏱️ GOLES 2T (ellos)</label><input type="number" id="golesSegundoTiempo" min="0" value="0"></div>
+            <div class="form-group"><label>🧤 ATAJADAS</label><input type="number" id="atajadas" min="0" value="0"></div>
+            <div class="form-group"><label>😔 GOLES POR MI CULPA</label><input type="number" id="golesMiCulpa" min="0" value="0"></div>
+        </div>
+        <button id="btnAgregar">➕ AGREGAR PARTIDO</button>
+    </div>
+
+    <!-- Estadísticas generales -->
+    <div class="card">
+        <h2>📊 ESTADÍSTICAS DEL EQUIPO</h2>
+        <div class="stats-grid" id="statsRapidas"></div>
+    </div>
+
+    <!-- TABLA DE RENDIMIENTO POR EQUIPO RIVAL (con total de puntos) -->
+    <div class="card">
+        <h2>🏆 RENDIMIENTO POR EQUIPO RIVAL</h2>
+        <div class="table-container">
+            <table class="tabla-rendimiento" id="tablaRendimientoEquipos">
+                <thead>
+                    <tr><th>Equipo</th><th>Partidos</th><th>Puntos conseguidos</th><th>Goles a favor</th><th>Goles en contra</th><th>Diferencia</th></tr>
+                </thead>
+                <tbody id="cuerpoRendimiento"></tbody>
+            </table>
+        </div>
+        <div style="text-align: right; margin-top: 15px; font-weight: bold; color: #fbbf24;" id="totalPuntosRendimiento"></div>
+    </div>
+
+    <!-- Gráfico evolución -->
+    <div class="card">
+        <h2>📈 EVOLUCIÓN DE GOLES (recibidos)</h2>
+        <div class="grafico-container"><canvas id="graficoEvolucion"></canvas></div>
+        <div id="prediccionTexto" style="text-align: center; margin-top: 15px;"></div>
+    </div>
+
+    <!-- Historial -->
+    <div class="card">
+        <h2>📋 HISTORIAL DE PARTIDOS</h2>
+        <button id="btnExportarExcel" class="btn-excel">📊 EXPORTAR A EXCEL</button>
+        <button id="btnVaciarTodo" class="btn-danger">🗑️ VACIAR TODO</button>
+        <div class="table-container">
+            <table id="tablaPartidos">
+                <thead><tr><th>Fecha</th><th>Equipo</th><th>Resultado</th><th>Pts</th><th>GF</th><th>GC</th><th>1T</th><th>2T</th><th>Atajadas</th><th>Mi Culpa</th><th>Acciones</th></tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+    <footer>⚽ Goles a favor (GF) - Goles en contra (GC) | Puntos: 3 = victoria, 1 = empate, 0 = derrota</footer>
+</div>
+
+<script>
+    const EQUIPOS_CAFE = ["IXTAC","ATLETICO COLORADO","REAL MONTAÑITA","CLUB AZTECAS","CHIVA LOCAS","DEPORTIVO ANAYA","SANTA BARBARA","AZTECAS","NOVATOS","LA ESPIGA","LA FURIA","SAN MARTIN","REAL CENTENARIO","CACHORROS","UNION INDEPENDENCIA","ATLETICO UNION","CIENEGA FC","JAGUARES","LA BODEGA"];
+    let chart = null;
+
+    function cargarPartidos() {
+        const data = localStorage.getItem("partidosSanJoseCompleto");
+        return data ? JSON.parse(data) : [];
+    }
+    function guardarPartidos(p) { localStorage.setItem("partidosSanJoseCompleto", JSON.stringify(p)); }
+    function obtenerPuntos(res) { return res === "ganado" ? 3 : (res === "empatado" ? 1 : 0); }
+
+    function agregarPartido(partido) {
+        let partidos = cargarPartidos();
+        if (partidos.find(p => p.equipo === partido.equipo)) { alert("❌ Ya jugaste contra ese equipo"); return false; }
+        if (partido.golesRecibidos !== (partido.golesPrimerTiempo + partido.golesSegundoTiempo)) { alert("⚠️ Goles totales deben ser 1T+2T"); return false; }
+        partidos.push({ ...partido, id: Date.now() });
+        guardarPartidos(partidos);
+        return true;
+    }
+
+    function editarPartido(id, actualizado) {
+        let partidos = cargarPartidos();
+        let idx = partidos.findIndex(p => p.id === id);
+        if (idx === -1) return false;
+        if (actualizado.equipo !== partidos[idx].equipo && partidos.some(p => p.equipo === actualizado.equipo && p.id !== id)) { alert("❌ Equipo ya registrado"); return false; }
+        if (actualizado.golesRecibidos !== (actualizado.golesPrimerTiempo + actualizado.golesSegundoTiempo)) { alert("⚠️ Suma incorrecta de goles"); return false; }
+        partidos[idx] = { ...actualizado, id };
+        guardarPartidos(partidos);
+        return true;
+    }
+
+    function eliminarPartido(id) { guardarPartidos(cargarPartidos().filter(p => p.id !== id)); renderizarTodo(); }
+    function vaciarTodo() { if(confirm("¿Eliminar todo?")) { guardarPartidos([]); renderizarTodo(); } }
+
+    function llenarSelectEquipos() {
+        let select = document.getElementById("equipoSelect");
+        let usados = cargarPartidos().map(p => p.equipo);
+        select.innerHTML = '<option value="">-- Seleccionar --</option>';
+        EQUIPOS_CAFE.forEach(e => { if(!usados.includes(e)) select.innerHTML += `<option value="${e}">${e}</option>`; });
+    }
+
+    function renderizarTabla(partidos) {
+        let tbody = document.querySelector("#tablaPartidos tbody");
+        if(!partidos.length) { tbody.innerHTML = '<tr><td colspan="11">📭 Sin partidos</td></tr>'; return; }
+        tbody.innerHTML = "";
+        partidos.forEach(p => {
+            let row = tbody.insertRow();
+            row.insertCell(0).textContent = p.fecha || "Sin fecha";
+            row.insertCell(1).textContent = p.equipo;
+            row.insertCell(2).textContent = p.resultado === "ganado" ? "✅ Ganamos" : (p.resultado === "empatado" ? "🤝 Empate" : "❌ Perdimos");
+            row.insertCell(3).textContent = obtenerPuntos(p.resultado);
+            row.insertCell(4).textContent = p.golesFavor || 0;
+            row.insertCell(5).textContent = p.golesRecibidos;
+            row.insertCell(6).textContent = p.golesPrimerTiempo;
+            row.insertCell(7).textContent = p.golesSegundoTiempo;
+            row.insertCell(8).textContent = p.atajadas || 0;
+            row.insertCell(9).textContent = p.golesMiCulpa || 0;
+            let acc = row.insertCell(10);
+            let btnEditar = document.createElement("button"); btnEditar.textContent = "✏️"; btnEditar.onclick = () => editarPartidoUI(p.id);
+            let btnDel = document.createElement("button"); btnDel.textContent = "❌"; btnDel.onclick = () => eliminarPartido(p.id);
+            acc.appendChild(btnEditar); acc.appendChild(btnDel);
+        });
+    }
+
+    function editarPartidoUI(id) {
+        let p = cargarPartidos().find(p => p.id === id);
+        if(!p) return;
+        let nuevaFecha = prompt("Fecha (YYYY-MM-DD):", p.fecha || "");
+        let nuevoEquipo = prompt("Equipo:", p.equipo);
+        let nuevoResultado = prompt("Resultado (ganado/empatado/perdido):", p.resultado);
+        let nuevoGF = parseInt(prompt("Goles a favor:", p.golesFavor || 0));
+        let nuevoGC = parseInt(prompt("Goles recibidos:", p.golesRecibidos));
+        let nuevo1T = parseInt(prompt("Goles 1T ellos:", p.golesPrimerTiempo));
+        let nuevo2T = parseInt(prompt("Goles 2T ellos:", p.golesSegundoTiempo));
+        let nuevasAtajadas = parseInt(prompt("Atajadas:", p.atajadas || 0));
+        let nuevaCulpa = parseInt(prompt("Goles por mi culpa:", p.golesMiCulpa || 0));
+        if(nuevoEquipo && nuevoResultado && !isNaN(nuevoGF) && !isNaN(nuevoGC)) {
+            let actualizado = { fecha: nuevaFecha || p.fecha, equipo: nuevoEquipo, resultado: nuevoResultado, golesFavor: nuevoGF, golesRecibidos: nuevoGC, golesPrimerTiempo: nuevo1T, golesSegundoTiempo: nuevo2T, atajadas: nuevasAtajadas, golesMiCulpa: nuevaCulpa };
+            if(editarPartido(id, actualizado)) renderizarTodo();
+        }
+    }
+
+    // RENDIMIENTO POR EQUIPO + TOTAL PUNTOS
+    function renderizarRendimientoEquipos(partidos) {
+        let cuerpo = document.getElementById("cuerpoRendimiento");
+        if(!partidos.length) { cuerpo.innerHTML = '<tr><td colspan="6">Sin datos</td></tr>'; document.getElementById("totalPuntosRendimiento").innerHTML = ""; return; }
+        let statsEquipo = {};
+        let puntosTotales = 0;
+        partidos.forEach(p => {
+            let pts = obtenerPuntos(p.resultado);
+            puntosTotales += pts;
+            let gf = p.golesFavor || 0;
+            let gc = p.golesRecibidos;
+            statsEquipo[p.equipo] = { partidos: 1, puntos: pts, gf: gf, gc: gc, diferencia: gf - gc };
+        });
+        cuerpo.innerHTML = "";
+        Object.keys(statsEquipo).sort().forEach(equipo => {
+            let e = statsEquipo[equipo];
+            let row = cuerpo.insertRow();
+            row.insertCell(0).innerHTML = `<span class="destacar">${equipo}</span>`;
+            row.insertCell(1).textContent = e.partidos;
+            row.insertCell(2).textContent = e.puntos;
+            row.insertCell(3).textContent = e.gf;
+            row.insertCell(4).textContent = e.gc;
+            let difColor = e.diferencia >= 0 ? "#10b981" : "#ef4444";
+            row.insertCell(5).innerHTML = `<span style="color:${difColor}; font-weight:bold">${e.diferencia}</span>`;
+        });
+        document.getElementById("totalPuntosRendimiento").innerHTML = `🏆 TOTAL DE PUNTOS ACUMULADOS: ${puntosTotales}`;
+        
+        // Actualizar tarjeta superior de puntos por jornada
+        let jornadas = partidos.length;
+        document.getElementById("textoPuntosJornadas").innerHTML = `🏆 SAN JOSÉ 3RO lleva ${puntosTotales} puntos en ${jornadas} jornada${jornadas !== 1 ? 's' : ''}`;
+    }
+
+    function renderizarStatsRapidas(partidos) {
+        let totalGolesFavor = partidos.reduce((s,p) => s + (p.golesFavor || 0), 0);
+        let totalGolesContra = partidos.reduce((s,p) => s + p.golesRecibidos, 0);
+        let totalAtajadas = partidos.reduce((s,p) => s + (p.atajadas || 0), 0);
+        let totalCulpa = partidos.reduce((s,p) => s + (p.golesMiCulpa || 0), 0);
+        let efectividad = totalGolesContra > 0 ? ((totalAtajadas / (totalAtajadas + totalGolesContra)) * 100).toFixed(1) : 0;
+        let puntosTotales = partidos.reduce((s,p) => s + obtenerPuntos(p.resultado), 0);
+        let partidosJugados = partidos.length;
+        let diferenciaGoles = totalGolesFavor - totalGolesContra;
+        document.getElementById("statsRapidas").innerHTML = `
+            <div class="stat-card puntos-card"><h3>🏆 PUNTOS</h3><div class="numero">${puntosTotales}</div></div>
+            <div class="stat-card goles-favor"><h3>⚽ GOLES A FAVOR</h3><div class="numero">${totalGolesFavor}</div></div>
+            <div class="stat-card"><h3>🥅 GOLES EN CONTRA</h3><div class="numero">${totalGolesContra}</div></div>
+            <div class="stat-card"><h3>📊 DIFERENCIA</h3><div class="numero" style="color:${diferenciaGoles>=0?'#10b981':'#ef4444'}">${diferenciaGoles}</div></div>
+            <div class="stat-card"><h3>🧤 ATAJADAS</h3><div class="numero">${totalAtajadas}</div></div>
+            <div class="stat-card"><h3>📊 EFECTIVIDAD</h3><div class="numero">${efectividad}%</div></div>
+        `;
+        let alerta = document.getElementById("alertaObjetivo");
+        if(totalGolesContra >= 60) alerta.innerHTML = "❌ ¡SUPERASTE 60 GOLES EN CONTRA! ❌", alerta.className = "alerta alerta-peligro";
+        else alerta.innerHTML = `🎯 OBJETIVO: < 60 goles en contra | Llevas ${totalGolesContra} | Faltan ${60-totalGolesContra}`;
+    }
+
+    function actualizarGrafico(partidos) {
+        let ctx = document.getElementById('graficoEvolucion').getContext('2d');
+        let ordenados = [...partidos].sort((a,b)=> (a.fecha || '').localeCompare(b.fecha || ''));
+        let etiquetas = ordenados.map(p => p.fecha ? `${p.fecha}\n${p.equipo}` : p.equipo);
+        let golesData = ordenados.map(p => p.golesRecibidos);
+        let acum = 0, acumulados = ordenados.map(p => { acum += p.golesRecibidos; return acum; });
+        let prediccion = "";
+        if(ordenados.length){
+            let prom = acum / ordenados.length, rest = EQUIPOS_CAFE.length - ordenados.length, final = acum + prom*rest;
+            prediccion = `📊 Predicción final: ${final.toFixed(0)} goles. ${final<60 ? '✅ Puedes lograrlo' : '❌ Superarás los 60'}`;
+        }
+        document.getElementById("prediccionTexto").innerHTML = prediccion;
+        if(chart) chart.destroy();
+        chart = new Chart(ctx, { type:'line', data:{ labels:etiquetas, datasets:[{ label:'Goles recibidos', data:golesData, borderColor:'#3b82f6', tension:0.3, yAxisID:'y' }, { label:'Acumulado', data:acumulados, borderColor:'#fbbf24', borderWidth:3, tension:0.3, yAxisID:'y1' }] }, options:{ responsive:true, plugins:{ legend:{ labels:{ color:'#cbd5e1' } } }, scales:{ y:{ ticks:{ color:'#94a3b8' } }, y1:{ position:'right', ticks:{ color:'#fbbf24' } } } } });
+    }
+
+    function exportarExcel() {
+        let p = cargarPartidos();
+        if(!p.length) return alert("Sin datos");
+        let csv = "Fecha,Equipo,Resultado,Puntos,GF,GC,Goles1T,Goles2T,Atajadas,MiCulpa\n";
+        p.forEach(v => csv += `"${v.fecha||""}","${v.equipo}","${v.resultado}",${obtenerPuntos(v.resultado)},${v.golesFavor||0},${v.golesRecibidos},${v.golesPrimerTiempo},${v.golesSegundoTiempo},${v.atajadas||0},${v.golesMiCulpa||0}\n`);
+        let blob = new Blob([csv], {type:"text/csv"}), link = document.createElement("a");
+        link.href = URL.createObjectURL(blob); link.download = "estadisticas_completas.csv"; link.click(); URL.revokeObjectURL(link.href);
+    }
+
+    function renderizarTodo() {
+        let partidos = cargarPartidos();
+        renderizarTabla(partidos);
+        renderizarStatsRapidas(partidos);
+        renderizarRendimientoEquipos(partidos);
+        actualizarGrafico(partidos);
+        llenarSelectEquipos();
+    }
+
+    function inicializar() {
+        renderizarTodo();
+        document.getElementById("btnAgregar").onclick = () => {
+            let fecha = document.getElementById("fechaPartido").value || new Date().toISOString().split('T')[0];
+            let equipo = document.getElementById("equipoSelect").value;
+            if(!equipo) return alert("Selecciona equipo");
+            let partido = {
+                fecha, equipo, resultado: document.getElementById("resultadoPartido").value,
+                golesFavor: parseInt(document.getElementById("golesFavor").value),
+                golesRecibidos: parseInt(document.getElementById("golesRecibidos").value),
+                golesPrimerTiempo: parseInt(document.getElementById("golesPrimerTiempo").value),
+                golesSegundoTiempo: parseInt(document.getElementById("golesSegundoTiempo").value),
+                atajadas: parseInt(document.getElementById("atajadas").value),
+                golesMiCulpa: parseInt(document.getElementById("golesMiCulpa").value)
+            };
+            if(agregarPartido(partido)) { renderizarTodo(); document.getElementById("equipoSelect").value = ""; alert("✅ Guardado"); }
+        };
+        document.getElementById("btnExportarExcel").onclick = exportarExcel;
+        document.getElementById("btnVaciarTodo").onclick = vaciarTodo;
+    }
+    inicializar();
+</script>
+</body>
+</html>
